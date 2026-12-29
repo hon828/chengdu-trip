@@ -28,6 +28,7 @@ const PRECACHE_URLS = [
   './icon-512.png',
   './apple-touch-icon.png',
   './icon-maskable-512.png',
+  './trip-poster.webp',
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
   'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
   'https://unpkg.com/@babel/standalone@8.1.9/babel.min.js',

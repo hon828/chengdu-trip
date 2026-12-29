@@ -647,6 +647,8 @@
       const [now, setNow] = useState(new Date());
       const [sim, setSim] = useState(null); // 模擬時刻：{ dayIdx, min }
       const [showSimMenu, setShowSimMenu] = useState(false);
+      const [poster, setPoster] = useState(null); // 旅程一頁圖：null 沒開、"fit" 整張、"zoom" 放大
+      const posterBox = useRef(null);
       const current = DAYS[activeDay];
 
       useEffect(() => {
@@ -743,6 +745,15 @@
 
           {view === "summary" && (
             <div style={{ animation:"fadeIn 0.3s ease" }}>
+              <div style={{ background:"#f9f7f4", borderRadius:12, padding:12, marginBottom:14 }}>
+                <h3 style={{ fontSize:15, fontWeight:700, margin:"4px 6px 10px", color:"#C8352B" }}>🖼️ 旅程一頁圖</h3>
+                <button onClick={() => setPoster("fit")} aria-label="全螢幕看旅程一頁圖"
+                  style={{ display:"block", width:"100%", padding:0, border:"none", background:"none", cursor:"zoom-in" }}>
+                  <img src="./trip-poster.webp" width="1440" height="2827" alt="四天行程插畫：Day 1 桃園到成都、Day 2 武侯祠到都江堰南橋、Day 3 熊貓谷到川劇變臉、Day 4 東郊記憶到回程"
+                    style={{ display:"block", width:"100%", height:"auto", borderRadius:10 }}/>
+                </button>
+                <div style={{ fontSize:11, color:"#999", margin:"8px 6px 2px" }}>點圖看全螢幕，再點一下放大。圖上只有重點，細節看「行程」頁。</div>
+              </div>
               <div style={{ background:"#f9f7f4", borderRadius:12, padding:18, marginBottom:14 }}>
                 <h3 style={{ fontSize:15, fontWeight:700, marginBottom:12, color:"#0EA5E9" }}>✈️ 機票（已訂）</h3>
                 {SUMMARY.flights.map((f,i) => (
@@ -871,6 +882,33 @@
               <div style={{ background:"#fffbf0", border:"1px solid #f0e6cc", borderRadius:10, padding:"14px 16px", marginTop:8 }}>
                 <div style={{ fontSize:13, fontWeight:600, color:"#b8860b", marginBottom:4 }}>💡 小提醒</div>
                 <div style={{ fontSize:13, color:"#666", lineHeight:1.7 }}>{current.tips}</div>
+              </div>
+            </div>
+          )}
+
+          {/* 旅程一頁圖：先整張塞進一個畫面，點圖放大到點的位置，再點一下縮回 */}
+          {poster && (
+            <div style={{ position:"fixed", inset:0, zIndex:10000, background:"#FFF6E5", display:"flex", flexDirection:"column", paddingTop:"env(safe-area-inset-top, 0px)" }}>
+              <div ref={posterBox} style={{ flex:1, minHeight:0, overflow: poster==="zoom" ? "auto" : "hidden" }}>
+                <img src="./trip-poster.webp" alt="四天行程插畫（全螢幕）"
+                  onClick={e => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+                    const zoomIn = poster === "fit";
+                    setPoster(zoomIn ? "zoom" : "fit");
+                    if (zoomIn) requestAnimationFrame(() => {
+                      const box = posterBox.current;
+                      if (box) box.scrollTo(fx * box.scrollWidth - box.clientWidth / 2, fy * box.scrollHeight - box.clientHeight / 2);
+                    });
+                  }}
+                  style={ poster==="zoom"
+                    ? { display:"block", width:"max(100%, 860px)", maxWidth:"none", height:"auto", cursor:"zoom-out" }
+                    : { display:"block", maxWidth:"100%", maxHeight:"100%", margin:"0 auto", cursor:"zoom-in" } }/>
+              </div>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"8px 14px calc(8px + env(safe-area-inset-bottom, 0px))", background:"#fff", borderTop:"1px solid #e8e0d4" }}>
+                <span style={{ fontSize:12, color:"#888" }}>{poster==="zoom" ? "滑動看細節，點圖縮回整張" : "點圖放大"}</span>
+                <button onClick={() => setPoster(null)}
+                  style={{ background:"#1a1a1a", color:"#fff", border:"none", borderRadius:20, padding:"8px 16px", cursor:"pointer", fontSize:13, fontFamily:"inherit", fontWeight:600 }}>✕ 關閉</button>
               </div>
             </div>
           )}
